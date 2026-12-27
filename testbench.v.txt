@@ -1,0 +1,97 @@
+
+`timescale 1ns/1ps
+
+module testbench;
+
+reg reset;
+reg enable;
+reg input_a;
+reg input_b;
+wire output_y;
+
+integer passed;
+integer failed;
+
+digital_controller dut (
+    .reset(reset),
+    .enable(enable),
+    .input_a(input_a),
+    .input_b(input_b),
+    .output_y(output_y)
+);
+
+task check_case;
+    input [8*3-1:0] case_id;
+    input r, e, a, b, expected;
+    begin
+        reset = r;
+        enable = e;
+        input_a = a;
+        input_b = b;
+        #10;
+
+        if (output_y === expected) begin
+            $display("%0s PASS Expected=%b Observed=%b",
+                     case_id, expected, output_y);
+            passed = passed + 1;
+        end
+        else begin
+            $display("%0s FAIL Expected=%b Observed=%b",
+                     case_id, expected, output_y);
+            failed = failed + 1;
+        end
+    end
+endtask
+
+initial begin
+
+    passed = 0;
+    failed = 0;
+
+    $display("SWYNEX VLSI TASK 02");
+    $display("16 PRACTICE DATA VALIDATION");
+
+    check_case("T01",0,0,0,0,0);
+    check_case("T02",0,0,0,1,0);
+    check_case("T03",0,0,1,0,0);
+    check_case("T04",0,0,1,1,0);
+    check_case("T05",0,1,0,0,0);
+    check_case("T06",0,1,0,1,0);
+    check_case("T07",0,1,1,0,0);
+    check_case("T08",0,1,1,1,1);
+    check_case("T09",1,0,0,0,0);
+    check_case("T10",1,0,0,1,0);
+    check_case("T11",1,0,1,0,0);
+    check_case("T12",1,0,1,1,0);
+    check_case("T13",1,1,0,0,0);
+    check_case("T14",1,1,0,1,0);
+    check_case("T15",1,1,1,0,0);
+    check_case("T16",1,1,1,1,0);
+
+    // Missing input test
+    reset = 0;
+    enable = 1;
+    input_a = 1'bx;
+    input_b = 1;
+    #10;
+
+    if (output_y === 1'bx) begin
+        $display("MISSING INPUT PASS Expected=x Observed=%b",
+                 output_y);
+        passed = passed + 1;
+    end
+    else begin
+        $display("MISSING INPUT FAIL Expected=x Observed=%b",
+                 output_y);
+        failed = failed + 1;
+    end
+
+    $display("------------------------------");
+    $display("TOTAL PASSED: %0d", passed);
+    $display("TOTAL FAILED: %0d", failed);
+    $display("------------------------------");
+
+    $finish;
+end
+
+endmodule
